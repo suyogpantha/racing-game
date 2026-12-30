@@ -1,0 +1,24 @@
+# Render Blueprint — SUYOG Formula
+# Deploy with: Render Dashboard → New + → Blueprint → connect this repo.
+# Render reads this file automatically and creates the web service.
+# Docs: https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: suyog-formula
+    runtime: python
+    region: singapore
+    plan: free
+    branch: main
+    buildCommand: "pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput"
+    startCommand: "daphne -b 0.0.0.0 -p $PORT config.asgi:application"
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: ".onrender.com"
