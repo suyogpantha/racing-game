@@ -1,0 +1,34 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Room {{ code }} not found | SUYOG Formula</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Sora:wght@300;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'racing/css/style.css' %}">
+</head>
+<body class="home-body">
+    <div class="bg-glow" aria-hidden="true"></div>
+    <nav class="nav">
+        <a class="logo" href="/">SUYOG<span>FORMULA</span></a>
+        <div class="nav-links"><a href="/">HOME</a></div>
+        <a class="nav-cta" href="/">BACK TO HOME</a>
+    </nav>
+
+    <main class="error-box">
+        <p class="eyebrow">ROOM {{ code }}</p>
+        <h1>NO ROOMS AVAILABLE</h1>
+        <p class="hero-desc">
+            This room does not exist any more, or the host already closed it.
+            Create a new room or pick one from the live list.
+        </p>
+        <div class="hero-actions">
+            <a class="btn btn-primary" href="/#multiplayer">JOIN A ROOM <span>&rarr;</span></a>
+            <a class="btn btn-ghost" href="/#multiplayer">CREATE ROOM</a>
+        </div>
+    </main>
+</body>
+</html>

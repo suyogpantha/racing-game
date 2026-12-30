@@ -1,0 +1,167 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SUYOG Formula — 3D Racing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=Sora:wght@300;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'racing/css/style.css' %}">
+</head>
+<body class="home-body">
+
+    <div class="bg-glow" aria-hidden="true"></div>
+
+    <nav class="nav">
+        <a class="logo" href="/">SUYOG<span>FORMULA</span></a>
+        <div class="nav-links">
+            <a href="#single">Single Player</a>
+            <a href="#multiplayer">Multiplayer</a>
+            <a href="#circuits">Circuits</a>
+        </div>
+        <a class="nav-cta" href="#single">RACE NOW</a>
+    </nav>
+
+    <!-- ============================== HERO ============================== -->
+    <header class="hero">
+        <div class="hero-copy">
+            <p class="eyebrow">START YOUR ENGINE</p>
+            <h1>CHASE THE<br><span class="gradient-text">FINISH LINE.</span></h1>
+            <p class="hero-desc">
+                A modern 3D formula racing experience. Race solo against AI rivals
+                or jump online and battle your friends in real time.
+            </p>
+            <div class="hero-actions">
+                <a class="btn btn-primary" href="#single">SINGLE PLAYER <span>&rarr;</span></a>
+                <a class="btn btn-ghost" href="#multiplayer">MULTIPLAYER</a>
+            </div>
+            <div class="hero-stats">
+                <div><strong>05</strong><span>CIRCUITS</span></div>
+                <div><strong>08</strong><span>RACERS / ROOM</span></div>
+                <div><strong>60<small>FPS</small></strong><span>REAL-TIME 3D</span></div>
+            </div>
+        </div>
+        <div class="hero-stage">
+            <canvas id="hero-canvas"></canvas>
+            <div class="hero-badge">SUYOG<span>01</span></div>
+        </div>
+    </header>
+
+    <!-- =========================== SINGLE PLAYER ======================== -->
+    <section id="single" class="section">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">SELECT YOUR DESTINATION</p>
+                <h2>Single Player</h2>
+            </div>
+            <span class="chip">05 CIRCUITS</span>
+        </div>
+
+        <div class="track-grid">
+            {% for track in tracks %}
+            <article class="track-card">
+                <div class="track-art theme-{{ track.theme }}">
+                    <span class="track-number">0{{ forloop.counter }}</span>
+                    <span class="track-tag">{{ track.difficulty }}</span>
+                    <svg class="track-shape" viewBox="0 0 200 200" aria-hidden="true">
+                        <path d="{{ track.svg }}" />
+                    </svg>
+                </div>
+                <div class="track-body">
+                    <h3>{{ track.name }}</h3>
+                    <p>{{ track.description }}</p>
+                    <ul class="track-meta">
+                        <li><small>LAPS</small>{{ track.laps }}</li>
+                        <li><small>LENGTH</small>{{ track.length }}</li>
+                        <li><small>TOP</small>{{ track.top_speed }}</li>
+                    </ul>
+                    <a class="btn btn-primary btn-block" href="{% url 'race' %}?track={{ track.id }}">
+                        RACE ALONE <span>&rarr;</span>
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- ============================ MULTIPLAYER ========================= -->
+    <section id="multiplayer" class="section">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">RACE WITH FRIENDS</p>
+                <h2>Multiplayer</h2>
+            </div>
+            <span class="chip chip-live"><i></i> LIVE ROOMS</span>
+        </div>
+
+        <div class="mp-grid">
+
+            <!-- ---------------------- CREATE ROOM ---------------------- -->
+            <div class="mp-card mp-create">
+                <div class="mp-icon">+</div>
+                <h3>Create Room</h3>
+                <p class="mp-desc">Open a private race box, get a room code and share it with friends.</p>
+
+                <label class="field-label">Choose circuit</label>
+                <div class="track-picker" id="create-track-picker">
+                    {% for track in tracks %}
+                    <button class="pick-chip {% if forloop.first %}is-active{% endif %}"
+                            type="button" data-track="{{ track.id }}">
+                        <span class="dot theme-{{ track.theme }}"></span>{{ track.name }}
+                    </button>
+                    {% endfor %}
+                </div>
+
+                <button class="btn btn-primary btn-block" id="create-room-btn" type="button">
+                    CREATE ROOM <span>&rarr;</span>
+                </button>
+                <p class="mp-status" id="create-status">Room code is generated instantly.</p>
+            </div>
+
+            <!-- ----------------------- JOIN ROOM ----------------------- -->
+            <div class="mp-card mp-join">
+                <div class="mp-icon">&#8635;</div>
+                <h3>Join Room</h3>
+                <p class="mp-desc">Jump into a room another player already created.</p>
+
+                <div class="room-list-head">
+                    <span>Available rooms</span>
+                    <button class="link-btn" id="refresh-rooms" type="button">REFRESH</button>
+                </div>
+                <div class="room-list" id="room-list">
+                    <div class="room-loading" id="room-loading">Loading rooms&hellip;</div>
+                </div>
+
+                <div class="join-divider"><span>or join with a code</span></div>
+
+                <form class="join-form" id="join-form" autocomplete="off">
+                    <input id="join-code" class="code-input" placeholder="ROOM CODE"
+                           maxlength="6" aria-label="Room code">
+                    <button class="btn btn-ghost" type="submit">JOIN</button>
+                </form>
+                <p class="mp-status" id="join-status"></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================= FOOTER ============================ -->
+    <footer class="footer">
+        <a class="logo" href="/">SUYOG<span>FORMULA</span></a>
+        <span>BUILT WITH DJANGO + THREE.JS + WEBSOCKETS</span>
+        <span>&copy; 2026 SUYOG FORMULA</span>
+    </footer>
+
+    <div id="toast" class="toast" role="status"></div>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "{% static 'racing/vendor/three.module.js' %}"
+        }
+    }
+    </script>
+    <script type="module" src="{% static 'racing/js/home.js' %}"></script>
+</body>
+</html>
